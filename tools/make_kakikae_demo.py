@@ -19,9 +19,10 @@ mock = r'''<script>
   const pad = n => String(n).padStart(2, '0');
   const dayKey = (off) => { const d = new Date(Date.now() + (9 - 4) * 3600e3 + (off || 0) * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
   const TODAY = dayKey(0);
-  // 3枚完成・4枚目はあと1ピース・書いた日は99日（次で100日の扉）
-  const opened4 = []; for (let i = 0; i < 25; i++) if (i !== 12) opened4.push(i);
-  const ST = { userId: 'demo', name: 'あなた', pic: 4, opened: opened4, bank: 0, done: [1, 2, 3], picCount: 16, pieces: 25, lastPic: 16,
+  // 4枚完成・5枚目（20ピース）はあと1ピース・書いた日は99日（次で5枚目完成＋100日の扉）
+  const PL = [20,20,20,20,20,20,20,20,20,25,25,25,25,25,25,20];
+  const opened4 = []; for (let i = 0; i < 20; i++) if (i !== 12) opened4.push(i);
+  const ST = { userId: 'demo', name: 'あなた', pic: 5, opened: opened4, bank: 0, done: [1, 2, 3, 4], picCount: 16, pieces: 20, piecesList: PL, lastPic: 16,
     notifyOn: true, notifyHour: 21, expires: '2027-12-31', expired: false, daysLeft: 398 };
   const notes = {
     [dayKey(-1)]: { a: '朝から雨で、洗濯物が乾かなかった。', b: '部屋の中でゆっくりできる日だったのかも。', c: '明日は好きな紅茶を飲む。', h: '温かいものでも飲んで、ひと息つこうか。' },
@@ -55,10 +56,10 @@ mock = r'''<script>
           if (!(n.a || n.b || n.c)) return { ok: false, error: 'empty' };
           const t = n.a + n.b + n.c, hit = WORDS.find(w => w[0].test(t));
           n.h = hit ? hit[1] : UNI[Math.floor(Math.random() * UNI.length)];
-          const rest = []; for (let i = 0; i < 25; i++) if (ST.opened.indexOf(i) < 0) rest.push(i);
+          const rest = []; for (let i = 0; i < ST.pieces; i++) if (ST.opened.indexOf(i) < 0) rest.push(i);
           const p = rest[Math.floor(Math.random() * rest.length)];
           ST.opened.push(p); out.piece = p; out.completed = null; out.banked = false;
-          if (ST.opened.length >= 25) { out.completed = ST.pic; ST.done.push(ST.pic); ST.pic++; ST.opened = []; }
+          if (ST.opened.length >= ST.pieces) { out.completed = ST.pic; ST.done.push(ST.pic); ST.pic++; ST.opened = []; ST.pieces = PL[ST.pic - 1] || 25; }
           out.hitokoto = n.h;
         }
       }

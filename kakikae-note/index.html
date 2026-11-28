@@ -1000,7 +1000,8 @@
   // 書いた日の合計（ピースの数から数える。休んでも減らない）
   function totalDays(){
     if (!ST) return 0;
-    const done = (ST.done || []).reduce((n, p) => n + (p === ST.lastPic ? (ST.pieces || 20) : 25), 0);
+    const pl = ST.piecesList || [];
+    const done = (ST.done || []).reduce((n, p) => n + (pl[p - 1] || (p === ST.lastPic || p <= 9 ? 20 : 25)), 0);
     return done + (ST.opened || []).length + (ST.bank || 0);
   }
   // 日本時間・朝4時切りかえの今日
