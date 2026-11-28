@@ -1109,6 +1109,13 @@
   function checkCard(){
     if (!ST) return;
     const k = cardKeyList(), C = CARDS();
+    // はじめてアプリを開いた日：旅のはじまりの手紙（1回だけ）
+    if (C.first && C.first.text) {
+      const fk = 'kn_card_' + ST.userId + '_first';
+      let shown = false;
+      try { shown = !!localStorage.getItem(fk); if (!shown) localStorage.setItem(fk, k.ymd); } catch (e) { shown = true; }
+      if (!shown) { showModal(C.first.img || '', C.first.title || 'ゆわからの手紙', '', { letter: C.first.text, from: C.first.from || '' }); return; }
+    }
     const c = (C[k.ymd] && C[k.ymd].text) ? [k.ymd, C[k.ymd]] : ((C[k.md] && C[k.md].text) ? [k.md, C[k.md]] : null);
     if (!c) return;
     const seen = 'kn_card_' + ST.userId + '_' + k.ymd;
@@ -1162,8 +1169,10 @@
     (ST.done || []).forEach(p => { const L = LETTERS()[String(p)]; if (L && L.text) items.push([p + '枚目の絵から' + (L.from ? '（' + L.from + '）' : ''), () => showComplete(p)]); });
     DOORS().forEach(d => { if (n >= d.day && d.text) items.push(['秘密の扉 ' + d.day + '日' + (d.title ? '「' + d.title + '」' : ''), () => showDoor(d, false)]); });
     const t = jstToday(), today = t.y + '-' + pad(t.m) + '-' + pad(t.d);
+    const F = CARDS().first;
+    if (F && F.text) items.unshift([(F.title || 'ゆわからの手紙'), () => showModal(F.img || '', F.title || 'ゆわからの手紙', '', { letter: F.text, from: F.from || '' })]);
     Object.keys(CARDS()).forEach(k => {
-      const c = CARDS()[k]; if (!c.text) return;
+      const c = CARDS()[k]; if (!c.text || k === 'first') return;
       const full = /^\d{4}-/.test(k) ? k : t.y + '-' + k;
       if (full <= today) items.push([(c.title || 'ゆわからのカード') + '（' + Number(full.slice(5, 7)) + '/' + Number(full.slice(8)) + '）', () => showModal(c.img || '', c.title || 'ゆわからのカード', '', { letter: c.text, from: c.from || '' })]);
     });
