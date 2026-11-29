@@ -119,6 +119,17 @@
   }
   button:active{transform:scale(.98)}
   button[disabled]{opacity:.6;cursor:default}
+
+  /* 申込ボタンが、ときどき「きらっ」と光る */
+  .cta,button{position:relative;overflow:hidden}
+  .cta::after,button::after{
+    content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;
+    background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);
+    transform:skewX(-20deg);animation:kira 3.6s ease-in-out infinite;
+  }
+  button[disabled]::after{display:none}
+  @keyframes kira{0%,62%{left:-60%}100%{left:130%}}
+  @media (prefers-reduced-motion:reduce){.cta::after,button::after{animation:none;display:none}}
   .error{color:var(--rose);font-size:13px;margin-top:10px;text-align:center;display:none}
 
   #done{display:none;text-align:center}
