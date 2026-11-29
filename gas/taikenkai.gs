@@ -189,3 +189,8 @@ function getSheet_() {
 function ok_() {
   return ContentService.createTextOutput('ok');
 }
+
+// 記録しているスプレッドシートのURLを、実行ログに出す
+function showSheetUrl() {
+  Logger.log(getSheet_().getParent().getUrl());
+}
