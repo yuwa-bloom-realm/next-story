@@ -257,16 +257,16 @@
 </div>
 
 <script>
-  // ★ 開催日時：確定したらここを書きかえる（GASの DATES と同じ文字にすること）★
+  // ★ 開催日時：確定したらここを書きかえる（リマインドもこの文字から日時を読むので、GAS側はさわらなくてOK）★
   const DATES = [
     '2026年12月2日（水）20:00〜21:00',
   ];
 
-  // ★ 受付のしくみ：'formspree'（仮）か 'gas'（本番）★
-  const MODE = 'formspree';
   const FORMSPREE_URL = 'https://formspree.io/f/mgaajvyd';
-  // ★ GASをデプロイしたら、ここにウェブアプリのURLを貼って MODE を 'gas' にする ★
+  // ★ GAS（gas/taikenkai.gs）をデプロイしたら、ここにウェブアプリのURLを貼る ★
+  // URLが入ると自動で GAS（受付メール＋前日・当日リマインド）に切り替わる
   const GAS_URL = 'PASTE_GAS_WEB_APP_URL_HERE';
+  const MODE = GAS_URL.startsWith('https://') ? 'gas' : 'formspree';
   // Formspree のあいだは、受付完了画面に参加方法を表示する
   const ZOOM_URL = 'https://us06web.zoom.us/j/3745046624';
   const ZOOM_ID = '374 504 6624';
