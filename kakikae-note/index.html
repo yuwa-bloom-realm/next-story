@@ -679,6 +679,7 @@
   $('#loginBtn').onclick = async () => {
     const k = normKey($('#keyInput').value);
     if (!k) { $('#loginErr').textContent = 'あいことばを入れてね'; return; }
+    if (/^GIFT[A-Z0-9]{8}$/.test(k)) { $('#loginErr').textContent = 'それは「受け取りコード」だよ。受け取りページで、あいことばに引きかえてね。'; return; }
     $('#loginBtn').disabled = true; $('#loginErr').textContent = '';
     KEY = k;
     try {

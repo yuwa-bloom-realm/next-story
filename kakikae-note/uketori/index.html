@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#141733">
+<title>書き換えノート 受け取りページ</title>
+<link rel="icon" href="../icons/icon-192.png">
+<script src="../config.js"></script>
+<style>
+  :root{--night:#141733;--gold:#c9a45c;--gold-l:#ecd49a;--ink:#3b2f2a;--ink-s:#6f5d50;--paper:#f5ecd9;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  body{margin:0;min-height:100vh;font-family:var(--serif);color:var(--gold-l);line-height:1.85;-webkit-text-size-adjust:100%;
+    background:radial-gradient(ellipse at 50% -10%,#2e3570 0%,transparent 60%),var(--night)}
+  main{max-width:460px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+  header{text-align:center;margin-bottom:26px}
+  .moon{font-size:32px;line-height:1;text-shadow:0 0 18px rgba(236,212,154,.55)}
+  h1{font-size:24px;letter-spacing:.12em;font-weight:600;margin:12px 0 8px}
+  header p{margin:0;font-size:15px}
+  .card{background:var(--paper);color:var(--ink);border-radius:14px;padding:24px 20px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  label{display:block;font-size:15px;font-weight:600;margin-bottom:18px}
+  label small{display:block;font-weight:400;font-size:13px;color:var(--ink-s);line-height:1.6}
+  input{display:block;width:100%;margin-top:6px;padding:13px;font:inherit;font-size:17px;font-weight:400;color:var(--ink);
+    background:#fffaf0;border:1px solid #b79d74;border-radius:10px}
+  input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #6b7bd6;outline-offset:2px}
+  #code{letter-spacing:.06em}
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:600;letter-spacing:.08em;
+    text-align:center;text-decoration:none;cursor:pointer;color:#2a1f08;background:linear-gradient(180deg,#f1dca3,#c9a45c 60%,#b18c44)}
+  .btn:disabled{opacity:.6}
+  .btn.sub{background:none;border:1px solid #8e6f32;color:var(--ink);font-size:15px;padding:11px;margin-top:12px}
+  .err{color:#a02c3c;font-size:15px;margin:0 0 14px}
+  .fine{font-size:13px;color:var(--ink-s);margin:14px 0 0}
+  .hp{position:absolute;left:-9999px}
+  .warn{background:rgba(236,212,154,.12);border:1px solid rgba(201,164,92,.5);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 4px;text-align:center}
+  .key{font-size:30px;font-weight:600;letter-spacing:.08em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;
+    background:#fffaf0;border:1px solid var(--gold);border-radius:12px;padding:14px 6px;margin:12px 0 0;user-select:all;-webkit-user-select:all}
+  .center{text-align:center;font-size:14px;margin:12px 0 0}
+  h3{font-size:16px;margin:26px 0 6px}
+  ol{margin:0 0 20px;padding-left:1.5em;font-size:15px}
+  li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="moon" aria-hidden="true">☾</div>
+    <h1>書き換えノート</h1>
+    <p id="lead">あなたの本を、お届けします。</p>
+  </header>
+
+  <div class="warn" id="inapp" hidden>
+    いま、メッセージアプリの中で開いているみたい。メニュー（「…」や共有ボタン）から<b id="browserName">Safariで開く</b>を選ぶと、このあとがスムーズだよ。
+  </div>
+
+  <form class="card" id="form" novalidate>
+    <label>お名前<small>本の表紙に「〇〇さんのノート」と入ります</small>
+      <input id="name" autocomplete="name" maxlength="60" required></label>
+    <label>メールアドレス<small>あいことばの控えをお送りします</small>
+      <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" required></label>
+    <label id="codeLabel">受け取りコード<small>ゆわからお送りした「GIFT-」で始まるコード</small>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="GIFT-XXXX-XXXX" required></label>
+    <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" id="send">受け取る</button>
+    <p class="fine">いただいたお名前とメールアドレスは、アプリのお届けと、ご利用についてのご連絡にだけ使います。</p>
+  </form>
+
+  <section class="card" id="done" tabindex="-1" hidden>
+    <h2 id="doneTitle"></h2>
+    <p class="center" style="margin-top:4px">あなたのあいことば</p>
+    <div class="key" id="key"></div>
+    <button class="btn sub" id="copy" type="button">あいことばをコピー</button>
+    <p class="center" id="period"></p>
+    <p class="center" id="mailNote"></p>
+    <h3>はじめかた</h3>
+    <ol id="steps"></ol>
+    <a class="btn" href="../">アプリを開く</a>
+  </section>
+</main>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const android = /android/i.test(ua);
+  if (/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua)) $('inapp').hidden = false;
+  if (android) $('browserName').textContent = 'Chromeで開く';
+
+  const given = new URLSearchParams(location.search).get('c');
+  if (given) $('code').value = given.slice(0, 24);
+
+  $('steps').innerHTML = (android
+    ? ['下の「アプリを開く」をタップ', 'Chromeの右上のメニュー（︙）→「ホーム画面に追加」']
+    : ['下の「アプリを開く」をタップ', 'Safariの「共有」ボタン（□に↑）→「ホーム画面に追加」→「追加」'])
+    .concat(['ホーム画面にできたアイコンから開く', 'あいことばを入れて「本をひらく」']).map(t => '<li>' + t + '</li>').join('');
+
+  const MSG = {
+    name: 'お名前を入れてね。',
+    mail: 'メールアドレスを、もう一度たしかめてね。',
+    code: '受け取りコードが違うみたい。もう一度見てみてね。',
+    used: 'このコードは、もう使われています。前に受け取った方は、そのときと同じメールアドレスを入れると、あいことばをもう一度見られます。',
+    auth: 'いま準備中です。少し時間をおいてから、ためしてね。'
+  };
+  function fail(c){
+    $('err').textContent = MSG[c] || 'うまくつながりませんでした。電波のよいところで、もう一度ためしてね。';
+    $('err').hidden = false;
+    if ($(c)) $(c).focus();
+  }
+
+  $('form').onsubmit = async ev => {
+    ev.preventDefault();
+    $('err').hidden = true;
+    const name = $('name').value.trim(), mail = $('mail').value.normalize('NFKC').trim(), code = $('code').value.trim();
+    if (!name) return fail('name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fail('mail');
+    if (!code) return fail('code');
+    $('send').disabled = true; $('send').textContent = '本を用意しています…';
+    try {
+      const res = await fetch(window.KAKIKAE_CONFIG.GAS_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'claim', name, mail, code, website: $('website').value })
+      });
+      const j = await res.json();
+      if (j.ok && j.key) show(j, mail); else fail(j.error);
+    } catch (e) { fail(''); }
+    $('send').disabled = false; $('send').textContent = '受け取る';
+  };
+
+  function show(j, mail){
+    $('form').hidden = true; $('done').hidden = false;
+    $('lead').textContent = '受け取ってくれて、ありがとう。';
+    $('doneTitle').textContent = j.name + 'さんの本ができました';
+    $('key').textContent = j.key;
+    $('period').textContent = j.period ? 'ご利用期間：' + j.period : '';
+    $('mailNote').textContent = j.again ? '' : j.mailed === false
+      ? 'メールをお送りできませんでした。この画面をスクリーンショットで残しておいてね。'
+      : mail + ' にも、同じ内容をお送りしました。';
+    scrollTo(0, 0); $('done').focus({ preventScroll: true });
+  }
+
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('key').textContent); $('copy').textContent = 'コピーしました ✓'; }
+    catch (e) { getSelection().selectAllChildren($('key')); $('copy').textContent = '長押しでコピーしてね'; }
+    setTimeout(() => $('copy').textContent = 'あいことばをコピー', 2500);
+  };
+})();
+</script>
+</body>
+</html>
